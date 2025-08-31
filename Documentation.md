@@ -154,3 +154,31 @@ All installer configurations are stored in /tmp/installer_config/:
 * setup_keyboard.sh - Keyboard setup script
 * add_users.sh - User creation script
 * .disk_utility_config.json - Partition configuration
+
+# Localization System
+
+## SimpleLocalizationManager
+Features:
+* Runtime language switching
+* Automatic widget translation
+* Message dialog patching
+* Markup preservation
+
+## Adding New Languages
+
+1. Create translation module in translations/ directory
+2. Add language code to supported_languages list
+3. Translations auto-load on startup
+
+**Translation Format:**<br>
+> #translations/es_ES.py<br>
+> translations = {<br>
+>     "Welcome to": "Bienvenido a",<br>
+>     "Begin Installation": "Iniciar instalación",<br>
+>     # ... more translations<br>
+> }<br>
+
+## Adding Text To Existing Language
+1. Open your desired language module in translations/ directory (e.g. en_US.py)
+2. Add any text you want to be translated to other languages between the brackets
+3. The installer will automatically translate text from a widget for selected language
