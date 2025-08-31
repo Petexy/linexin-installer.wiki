@@ -13,7 +13,6 @@ The Linexin Installer is a modern, user-friendly graphical installation tool for
 
 **Minimum Requirements:**
 * RAM: 2GB (4GB recommended)
-* Storage: 15GB minimum free space
 * Display: 1024x768 resolution
 * Boot Mode: UEFI or Legacy BIOS supported
 * Architecture: x86_64
