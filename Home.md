@@ -22,6 +22,7 @@ The Linexin Installer is a modern, user-friendly graphical installation tool for
 * GTK 4.0+
 * libadwaita 1.0+
 * WebKit2GTK 6.0
+* GParted
 * Standard Linux utilities: parted, mkfs, rsync, arch-chroot
 
 # Installation Process
