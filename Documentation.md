@@ -30,52 +30,51 @@ Step-by-Step Default Workflow
 
 ## 1. Welcome Screen
 
-Animated language cycling showcasing internationalization
-Single-click installation start
+* Animated language cycling showcasing internationalization
+* Single-click installation start
 
 ## 2. Language Selection
 
-70+ languages supported
-Flag emojis for visual identification
-Search functionality for quick selection
-Generates /tmp/installer_config/language.sh for system configuration
+* Flag emojis for visual identification
+* Search functionality for quick selection
+* Generates /tmp/installer_config/language.sh for system configuration
 
 ## 3. Timezone Configuration
 
-Interactive world map using Leaflet/OpenStreetMap
-Click-to-select major cities
-Expandable continent groups
-Search by city or region
-Creates /tmp/installer_config/setup_timezone.sh
+* Interactive world map using Leaflet/OpenStreetMap
+* Click-to-select major cities
+* Expandable continent groups
+* Search by city or region
+* Creates /tmp/installer_config/setup_timezone.sh
 
 ## 4. Keyboard Layout
 
-Layouts grouped by language/region
-Live preview with test area
-Support for special layouts (Dvorak, Colemak)
-Generates /tmp/installer_config/setup_keyboard.sh
+* Layouts grouped by language/region
+* Live preview with test area
+* Support for special layouts (Dvorak, Colemak)
+* Generates /tmp/installer_config/setup_keyboard.sh
 
 ## 5. Installation Template Selection
 
-Three installation modes:
+**Three installation modes:**
 * Install on Free Space
 
-Automatically detects free space >10GB
-Creates boot and root partitions automatically
-Preserves existing data
+> Automatically detects free space >10GB
+> Creates boot and root partitions automatically
+> Preserves existing data
 
 * Erase Disk and Install
 
-Complete disk wipe
-Automatic partitioning based on boot mode (UEFI/Legacy)
-Simplest installation method
+> Complete disk wipe
+> Automatic partitioning based on boot mode (UEFI/Legacy)
+> Simplest installation method
 
 * Manual Partitioning
 
-Full control over partition layout
-Create, delete, format, and resize partitions
-Set custom mountpoints and boot flags
-Advanced mode with GParted integration
+> Full control over partition layout
+> Create, delete, format, and resize partitions
+> Set custom mountpoints and boot flags
+> Advanced mode with GParted integration
 
 ## 6. Disk Utility (Manual Mode)
 
@@ -90,21 +89,21 @@ Features:
 
 ## 7. User Account Creation
 
-User account setup with validation
-Password strength indicator with requirements
-Computer hostname configuration
-Optional root account activation
-Generates /tmp/installer_config/add_users.sh
+* User account setup with validation
+* Password strength indicator with requirements
+* Computer hostname configuration
+* Optional root account activation
+* Generates /tmp/installer_config/add_users.sh
 
 ## 8. Installation Progress
 
-Real-time progress tracking
-Detailed terminal output (collapsible)
-Step-by-step status updates
-Elapsed time display
-Cancellation support with confirmation
+* Real-time progress tracking
+* Detailed terminal output (collapsible)
+* Step-by-step status updates
+* Elapsed time display
+* Cancellation support with confirmation
 
-Installation steps executed:
+**Installation steps executed:**
 
 1. Create installation directories
 2. Mount rootfs image
@@ -118,24 +117,40 @@ Installation steps executed:
 
 ## 9. Completion Screen
 
-Success confirmation with animations
-One-click system reboot
+* Success confirmation with animations
+* One-click system reboot
 
-linexin-installer/
-├── installer                      # Main application entry
-├── welcome_widget.py         # Welcome screen
-├── language_widget.py        # Language selection
-├── timezone_widget.py        # Timezone with map
-├── keyboard_layout_widget.py # Keyboard configuration
-├── installation_template_widget.py # Template selection
-├── disk_utility_widget.py    # Partition manager
-├── user_creation_widget.py   # User setup
-├── installation_widget.py    # Progress tracking
-├── finish_widget.py          # Completion screen
-│
-├── bootloader.sh             # Bootloader installation
-├── post-install.sh           # Post-install cleanup
-├── remove_gpu.sh             # GPU driver management
-├── remove_ucode.sh           # CPU microcode cleanup
-├── translations/                  # Language files
-└── simple_localization_manager.py # Translation engine
+# Architecture
+
+## Directory Structure
+
+linexin-installer/<br>
+├── installer                      # Main application entry<br>
+├── welcome_widget.py         # Welcome screen<br>
+├── language_widget.py        # Language selection<br>
+├── timezone_widget.py        # Timezone with map<br>
+├── keyboard_layout_widget.py # Keyboard configuration<br>
+├── installation_template_widget.py # Template selection<br>
+├── disk_utility_widget.py    # Partition manager<br>
+├── user_creation_widget.py   # User setup<br>
+├── installation_widget.py    # Progress tracking<br>
+├── finish_widget.py          # Completion screen<br>
+├── bootloader.sh             # Bootloader installation<br>
+├── post-install.sh           # Post-install cleanup<br>
+├── remove_gpu.sh             # GPU driver management<br>
+├── remove_ucode.sh           # CPU microcode cleanup<br>
+├── translations/                  # Language files<br>
+└── simple_localization_manager.py # Translation engine<br>
+
+## Configuration Storage
+All installer configurations are stored in /tmp/installer_config/:
+
+* etc/fstab - Generated filesystem table
+* etc/timezone - Selected timezone
+* etc/vconsole.conf - Console keyboard configuration
+* etc/X11/xorg.conf.d/00-keyboard.conf - X11 keyboard layout
+* language.sh - Language configuration script
+* setup_timezone.sh - Timezone setup script
+* setup_keyboard.sh - Keyboard setup script
+* add_users.sh - User creation script
+* .disk_utility_config.json - Partition configuration
