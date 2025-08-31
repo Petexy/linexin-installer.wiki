@@ -120,3 +120,22 @@ Installation steps executed:
 
 Success confirmation with animations
 One-click system reboot
+
+linexin-installer/
+├── installer                      # Main application entry
+├── welcome_widget.py         # Welcome screen
+├── language_widget.py        # Language selection
+├── timezone_widget.py        # Timezone with map
+├── keyboard_layout_widget.py # Keyboard configuration
+├── installation_template_widget.py # Template selection
+├── disk_utility_widget.py    # Partition manager
+├── user_creation_widget.py   # User setup
+├── installation_widget.py    # Progress tracking
+├── finish_widget.py          # Completion screen
+│
+├── bootloader.sh             # Bootloader installation
+├── post-install.sh           # Post-install cleanup
+├── remove_gpu.sh             # GPU driver management
+├── remove_ucode.sh           # CPU microcode cleanup
+├── translations/                  # Language files
+└── simple_localization_manager.py # Translation engine
