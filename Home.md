@@ -182,7 +182,7 @@ Key methods for partition management:
 ## InstallationWidget
 
 Installation step configuration:
-```
+```python
 InstallationStep(
      label="Step name",
      command=["command", "args"],
@@ -208,7 +208,7 @@ Features:
 3. Translations auto-load on startup
 
 **Translation Format:**<br>
-```
+```python
 #translations/es_ES.py
 translations = {
     "Welcome to": "Bienvenido a",
@@ -264,7 +264,7 @@ Decision Logic:
 
 Create a new file custom_widget.py:
 
-```
+```python
 #!/usr/bin/env python3
 import gi
 gi.require_version("Gtk", "4.0")
@@ -352,7 +352,7 @@ class CustomWidget(Gtk.Box):
 
 Edit installer file:
 
-```
+```python
 # Import your widget
 from custom_widget import CustomWidget
 
@@ -387,7 +387,7 @@ def on_custom_action(self, widget, data):
 **3. Add to Navigation Flow**
 
 Update navigation in the desired location:
-```
+```python
 # Example: Insert between timezone and keyboard
 def on_timezone_selected(self, button):
     self.main_stack.set_visible_child_name("custom")  # Your custom widget
@@ -397,7 +397,7 @@ def on_timezone_selected(self, button):
 
 Create translations in translations/en_US.py and other languages, e.g.:
 
-```
+```python
 translations = {
     "Custom Step Title": "Custom Step Title",
     "Enter custom value...": "Enter custom value...",
