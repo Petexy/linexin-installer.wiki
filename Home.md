@@ -364,7 +364,7 @@ self.custom_page = CustomWidget()
 self.main_stack.add_named(self.custom_page, "custom")
 
 # Connect navigation
-self.custom_page.btn_back.connect("clicked", self.on_back_to_previous)
+self.custom_page.btn_back.connect("clicked", self.on_back_to_previous_from_custom)
 self.custom_page.btn_proceed.connect("clicked", self.on_custom_continue)
 self.custom_page.connect("custom-action", self.on_custom_action)
 
@@ -375,7 +375,7 @@ def on_custom_continue(self, button):
     self.main_stack.set_visible_child_name("desired_page") #desired_page should be the page you want to go to after pressing Continue
 
 # Add navigation methods
-def on_back_to_previous(self, button):
+def on_back_to_previous_from_custom(self, button):
     # Navigate to previous page
     self.main_stack.set_visible_child_name("desired_page") #desired_page should be the page you want to go to after pressing Back
 
