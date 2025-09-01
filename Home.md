@@ -1,12 +1,13 @@
 # Overview
 The Linexin Installer is a modern, user-friendly graphical installation tool for Linexin, an Arch Linux-based distribution. It can be modified to support other distributions. Built with GTK4 and libadwaita, it provides a streamlined installation experience with features including:
 
-* Multi-language support with live UI translation
-* Interactive timezone selection with world map
-* Intelligent disk partitioning with automatic and manual modes
-* Flexible installation templates (alongside existing OS, clean install, manual)
-* Modern UI with smooth animations and responsive design
-* Real-time installation progress with detailed logging
+- ✨ **Multi-language Support** - Live UI translation
+- 🗺️ **Interactive Timezone Selection** - World map with city selection
+- 💾 **Intelligent Disk Partitioning** - Automatic and manual modes
+- 🚀 **Flexible Installation Templates** - Multiple installation scenarios
+- 📊 **Real-time Progress Tracking** - Detailed logging and status updates
+- 🎨 **Modern UI Design** - Smooth animations and responsive layout
+- 🔧 **Extensible Architecture** - Easy to add custom widgets
 
 
 # System Requirements
@@ -144,16 +145,52 @@ linexin-installer/<br>
 
 ## Configuration Storage
 All installer configurations are stored in /tmp/installer_config/:
+<br
+/tmp/installer_config/ <br>
+├── etc/<br>
+│   ├── fstab                          # Filesystem table<br>
+│   ├── timezone                       # Selected timezone<br>
+│   ├── vconsole.conf                  # Console keyboard<br>
+│   └── X11/xorg.conf.d/<br>
+│       └── 00-keyboard.conf            # X11 keyboard<br>
+├── language.sh                        # Language setup<br>
+├── setup_timezone.sh                  # Timezone setup<br>
+├── setup_keyboard.sh                  # Keyboard setup<br>
+├── add_users.sh                       # User creation<br>
+└── .disk_utility_config.json          # Partition config<br>
 
-* etc/fstab - Generated filesystem table
-* etc/timezone - Selected timezone
-* etc/vconsole.conf - Console keyboard configuration
-* etc/X11/xorg.conf.d/00-keyboard.conf - X11 keyboard layout
-* language.sh - Language configuration script
-* setup_timezone.sh - Timezone setup script
-* setup_keyboard.sh - Keyboard setup script
-* add_users.sh - User creation script
-* .disk_utility_config.json - Partition configuration
+# Component Documentation
+
+## DiskUtilityWidget
+
+Key methods for partition management:
+### Auto-configuration
+> _auto_configure_disk()          # Smart partitioning<br>
+> _detect_boot_mode()             # UEFI/Legacy detection<br>
+
+### Manual operations
+> _execute_create_partition(size, filesystem)<br>
+> _execute_remove_partition()<br>
+> _execute_format(filesystem)<br>
+> _execute_set_mountpoint(mountpoint)<br>
+> _execute_set_bootflag(enable)<br>
+
+### Configuration
+> _generate_fstab()               # Create /etc/fstab<br>
+> _save_partition_config()        # Save configuration<br>
+
+## InstallationWidget
+
+Installation step configuration:
+```
+InstallationStep(
+     label="Step name",
+     command=["command", "args"],
+     description="User-friendly description",
+     weight=1.0,      # Progress calculation weight
+     critical=True    # Stop on failure if True 
+)
+```
 
 # Localization System
 
@@ -171,14 +208,199 @@ Features:
 3. Translations auto-load on startup
 
 **Translation Format:**<br>
-> #translations/es_ES.py<br>
-> translations = {<br>
->     "Welcome to": "Bienvenido a",<br>
->     "Begin Installation": "Iniciar instalación",<br>
->     # ... more translations<br>
-> }<br>
+```
+#translations/es_ES.py
+translations = {
+    "Welcome to": "Bienvenido a",
+    "Begin Installation": "Iniciar instalación",
+    # ... more translations
+}
+```
 
 ## Adding Text To Existing Language
 1. Open your desired language module in translations/ directory (e.g. en_US.py)
 2. Add any text you want to be translated to other languages between the brackets
 3. The installer will automatically translate text from a widget for selected language
+
+# Configuration Scripts
+
+## bootloader.sh
+
+**Intelligent bootloader selection based on system configuration:** <br>
+Decision Logic:
+
+* Detects boot mode (UEFI/Legacy)
+* Scans for other operating systems
+* Selects appropriate bootloader:
+
+* systemd-boot: Single OS, UEFI mode
+* rEFInd: Multi-boot UEFI systems
+* GRUB: Legacy systems or user preference
+
+
+
+### OS Detection Methods:
+
+* Partition scanning with filesystem detection
+* ESP bootloader discovery
+* EFI boot entries analysis
+* os-prober integration
+
+## post-install.sh
+**Post-installation cleanup tasks:**
+
+* Remove live user account
+* Clean temporary configurations
+* Enable system services (GDM, Bluetooth)
+* Initialize pacman keys
+* Update system packages (if internet available)
+
+
+
+# Custom Widget Development
+
+## Creating a Custom Installation Step
+**1. Create Your Widget Class**
+
+Create a new file custom_widget.py:
+
+```
+#!/usr/bin/env python3
+import gi
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Gtk, Adw, GObject
+from simple_localization_manager import get_localization_manager
+
+class CustomWidget(Gtk.Box):
+    # Define custom signals
+    __gsignals__ = {
+        'custom-action': (GObject.SignalFlags.RUN_FIRST, None, (str,))
+    }
+    
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.set_orientation(Gtk.Orientation.VERTICAL)
+        self.set_spacing(20)
+        self.set_margin_top(30)
+        self.set_margin_bottom(30)
+        
+        # Register for localization
+        get_localization_manager().register_widget(self)
+        
+        # Title
+        self.title = Gtk.Label()
+        self.title.set_markup('<span size="xx-large" weight="bold">Custom Step Title</span>')
+        self.title.set_halign(Gtk.Align.CENTER)
+        self.append(self.title)
+        
+        # Content area
+        clamp = Adw.Clamp(margin_start=12, margin_end=12, maximum_size=600)
+        clamp.set_vexpand(True)
+        self.append(clamp)
+        
+        content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        clamp.set_child(content_box)
+        
+        # Add your custom UI elements here
+        self.custom_entry = Gtk.Entry()
+        self.custom_entry.set_placeholder_text("Enter custom value...")
+        content_box.append(self.custom_entry)
+        
+        # Navigation buttons
+        button_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        button_box.set_halign(Gtk.Align.CENTER)
+        self.append(button_box)
+        
+        self.btn_back = Gtk.Button(label="Back")
+        self.btn_back.add_css_class('buttons_all')
+        button_box.append(self.btn_back)
+        
+        self.btn_proceed = Gtk.Button(label="Continue")
+        self.btn_proceed.add_css_class('suggested-action')
+        self.btn_proceed.add_css_class('buttons_all')
+        self.btn_proceed.connect("clicked", self.on_continue_clicked)
+        button_box.append(self.btn_proceed)
+    
+    def on_continue_clicked(self, button):
+        # Validate input
+        if not self.validate_input():
+            return
+        
+        # Save configuration
+        self.save_configuration()
+        
+        # Emit signal to proceed
+        self.emit('custom-action', self.custom_entry.get_text())
+    
+    def validate_input(self):
+        # Add your validation logic
+        text = self.custom_entry.get_text()
+        return len(text) > 0
+    
+    def save_configuration(self):
+        # Save to /tmp/installer_config/
+        import os
+        config_dir = "/tmp/installer_config"
+        os.makedirs(config_dir, exist_ok=True)
+        
+        with open(f"{config_dir}/custom_config.txt", "w") as f:
+            f.write(self.custom_entry.get_text())
+```
+
+**2. Register Widget in Main Installer**
+
+Edit installer file:
+
+```
+# Import your widget
+from custom_widget import CustomWidget
+
+# In MainWindow.__init__:
+# Initialize widget
+self.custom_page = CustomWidget()
+
+# Add to stack
+self.main_stack.add_named(self.custom_page, "custom")
+
+# Connect navigation
+self.custom_page.btn_back.connect("clicked", self.on_back_to_previous)
+self.custom_page.btn_proceed.connect("clicked", self.on_custom_continue)
+self.custom_page.connect("custom-action", self.on_custom_action)
+
+
+# Add navigation methods
+def on_custom_continue(self, button):
+    # Navigate to next page
+    self.main_stack.set_visible_child_name("desired_page") #desired_page should be the page you want to go to after pressing Continue
+
+# Add navigation methods
+def on_back_to_previous(self, button):
+    # Navigate to previous page
+    self.main_stack.set_visible_child_name("desired_page") #desired_page should be the page you want to go to after pressing Back
+
+
+def on_custom_action(self, widget, data):
+    print(f"Custom action received: {data}")
+```
+
+**3. Add to Navigation Flow**
+
+Update navigation in the desired location:
+```
+# Example: Insert between timezone and keyboard
+def on_timezone_selected(self, button):
+    self.main_stack.set_visible_child_name("custom")  # Your custom widget
+```
+
+**4. Add Localization Support**
+
+Create translations in translations/en_US.py and other languages, e.g.:
+
+```
+translations = {
+    "Custom Step Title": "Custom Step Title",
+    "Enter custom value...": "Enter custom value...",
+    # Add more translations
+}
+```
