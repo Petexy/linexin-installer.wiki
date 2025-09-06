@@ -77,6 +77,8 @@ Step-by-Step Default Workflow
 > Set custom mountpoints and boot flags
 > Advanced mode with GParted integration
 
+**Warning! This widget imports methods from Disk Utility widget. If Disk Utility widget has been replaced, it may not work properly!**
+
 ## 6. Disk Utility (Manual Mode)
 
 Features:
@@ -107,7 +109,7 @@ Features:
 **Installation steps executed:**
 
 1. Create installation directories
-2. Mount rootfs image
+2. Mount rootfs image using fstab generated previously
 3. Mount target partitions
 4. Copy system files via rsync
 5. Apply configuration scripts
