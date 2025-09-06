@@ -19,6 +19,7 @@ The Linexin Installer is a modern, user-friendly graphical installation tool for
 * Architecture: x86_64
 
 **Software Dependencies:**
+* GObject
 * Python 3.8+
 * GTK 4.0+
 * libadwaita 1.0+
