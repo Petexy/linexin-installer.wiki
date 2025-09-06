@@ -255,7 +255,16 @@ Decision Logic:
 * Initialize pacman keys
 * Update system packages (if internet available)
 
+## remove_gpu.sh
+**Searches for the correct GPU present on the PC:**
+* If it's NVIDIA older than Turing or AMD, it removes nvidia-open present in the Linexin by default
+* If nvidia-open is not present by default in your distribution, you need to modify this script
 
+## remove_ucode.sh
+**Removes unnecessary microcode for the processor:**
+* If AMD is found, it removes Intel microcode
+* If Intel is found, it removes AMD microcode
+* The script has been taken from Manjaro's setup directly and has not been modified
 
 # Custom Widget Development
 
@@ -348,7 +357,7 @@ class CustomWidget(Gtk.Box):
             f.write(self.custom_entry.get_text())
 ```
 
-**2. Register Widget in Main Installer**
+**2. Register Widget in installer.py**
 
 Edit installer file:
 
@@ -384,7 +393,7 @@ def on_custom_action(self, widget, data):
     print(f"Custom action received: {data}")
 ```
 
-**3. Add to Navigation Flow**
+**3. Add to Navigation Flow in installer.py**
 
 Update navigation in the desired location:
 ```python
@@ -393,7 +402,19 @@ def on_timezone_selected(self, button):
     self.main_stack.set_visible_child_name("custom")  # Your custom widget
 ```
 
-**4. Add Localization Support**
+**4. Register potential script created by the custom widget in installer_widget.py**
+
+```python
+        steps.append(InstallationStep(
+            label="Performing custom action",   #label can be changed to display what the installer is doing
+            command=["sudo", "echo", "This is a custom command"],   #command can be changed to perform custom command
+            description="Setting up temporary installation directories",    #description can be changed to display different sub-label in the installation process
+            weight=0.5,     #weight decides how many percentage points should it weight during installation
+            critical=True      #critical decides if the installation should be stopped when the command returned error
+        ))
+```
+
+**5. Add Localization Support**
 
 Create translations in translations/en_US.py and other languages, e.g.:
 
