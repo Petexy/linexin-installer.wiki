@@ -87,6 +87,67 @@ To add a new screen (e.g., a "License Agreement" page):
 
 ---
 
+## Customizing Installation Steps
+
+To change the actual installation logic (what commands are run), you need to modify `installation_widget.py`.
+
+### 1. The `InstallationStep` Structure
+The installation process is a sequence of `InstallationStep` objects defined in the `start_installation` method.
+```python
+@dataclass
+class InstallationStep:
+    label: str           # Visible title in the UI
+    command: List[str]   # The command list (e.g., ["sudo", "cp", ...])
+    description: str     # Subtitle description
+    weight: float        # Progress bar weight (relative to others)
+    critical: bool       # If True, failure stops the whole installation
+```
+
+### 2. Adding a Custom Step
+Locate the `start_installation` method in `installation_widget.py`. You will see `steps.append(...)` calls. To add your own step, generally standard bash commands, simply append a new step object.
+
+**Example: Running a custom setup script**
+```python
+steps.append(InstallationStep(
+    label="Running Custom Setup",
+    command=["sudo", "/usr/share/linexin-installer/custom-setup.sh"],
+    description="Applying custom configurations...",
+    weight=1.0,
+    critical=False
+))
+```
+
+### 3. Using Custom Scripts
+If you have complex logic (e.g., extensive `sed` replacements, downloading extra files), it is cleaner to put it in a separate script.
+
+1.  **Create your script** in the source directory (e.g., `src/usr/share/linexin-installer/myscript.sh`).
+2.  **Ensure it's executable** (`chmod +x myscript.sh`).
+3.  **Include it in the build** (ensure it's installed to `/usr/share/linexin-installer/` on the live system).
+4.  **Reference it** in an `InstallationStep` using its absolute path.
+
+**Running scripts inside the new system (Chroot)**
+If you want to run a script *inside* the newly installed OS (e.g., to install packages with `pacman`/`apt` or enable systemd services):
+1.  Copy the script to the new root first:
+    ```python
+    steps.append(InstallationStep(
+        label="Copying setup script",
+        command=["sudo", "cp", "/path/to/myscript.sh", "/tmp/linexin_installer/root/tmp/"],
+        description="Preparing setup script",
+        weight=0.1
+    ))
+    ```
+2.  Run it via `arch-chroot` (or standard `chroot`):
+    ```python
+    steps.append(InstallationStep(
+        label="Configuring System",
+        command=["sudo", "arch-chroot", "/tmp/linexin_installer/root", "/bin/bash", "/tmp/myscript.sh"],
+        description="Running post-install configuration",
+        weight=1.0
+    ))
+    ```
+
+---
+
 ## Customizing for Other Distributions
 
 The installer is currently optimized for Arch Linux-based systems but can be adapted for others (Debian, Fedora, etc.).
